@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1f411b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RS Farms" />
+  <title>RS Farms (ఆర్ఎస్ ఫార్మ్స్) - Dairy & Agriculture Manager</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Telugu for crisp bilingual typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Telugu', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            farm: {
+              50: '#f3f9f1',
+              100: '#e2f2dd',
+              200: '#c6e5bd',
+              300: '#9ad18d',
+              400: '#67b557',
+              500: '#459936',
+              600: '#337b27',
+              700: '#296121',
+              800: '#244e1f',
+              900: '#1f411b',
+            },
+            cream: '#faf8f3',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.06) 0px, transparent 45%),
+        #f6f8f5;
+      color: #1f2937;
+      font-family: 'Inter', 'Noto Sans Telugu', system-ui, sans-serif;
+    }
+    /* Custom scrollbar for smooth feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eef2ed;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #86c97a;
+      border-radius: 9999px;
+    }
+    /* Subtle glass & card polish */
+    .farm-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .farm-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(36, 78, 31, 0.14);
+    }
+    /* Print styling for Individual Animal Report */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-report, #printable-report * {
+        visibility: visible;
+      }
+      #printable-report {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream text-slate-800 antialiased">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-farm-900/95 backdrop-blur-md text-white shadow-lg border-b border-white/10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brand-logo-wrap" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-farm-600 shadow-md flex items-center justify-center shrink-0 overflow-hidden border border-white/20">
+          <i id="brand-logo-icon" data-lucide="sprout" class="w-5 h-5 text-white"></i>
+          <img id="brand-logo-img" src="" alt="Farm Logo" class="hidden w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate leading-tight" data-i18n="appName">RS Farms</h1>
+          <p class="text-[11px] text-farm-200/90 truncate font-medium" data-i18n="appSubtitle">Dairy & Agriculture Manager</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Language Toggle & Settings -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Online / Offline Status Pill -->
+        <span id="network-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/30">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="network-text" data-i18n="statusOnline">Online</span>
+        </span>
+        <!-- Install Mobile App Button -->
+        <button id="install-app-btn" onclick="installMobileApp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-farm-900 font-bold text-xs shadow-sm transition-all" title="Install App">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-i18n="btnInstallApp">Install App</span>
+        </button>
+        <div class="bg-black/25 p-1 rounded-full flex items-center border border-white/15">
+          <button
+            id="lang-en-btn"
+            onclick="setLanguage('en')"
+            class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200"
+          >
+            EN
+          </button>
+          <button
+            id="lang-te-btn"
+            onclick="setLanguage('te')"
+            class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200"
+          >
+            తెలుగు
+          </button>
+        </div>
+        <button onclick="openSettingsModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all" title="Farm Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-farm-900/40 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex gap-2 overflow-x-auto">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button onclick="switchTab('dairy')" id="tab-dairy" class="nav-tab flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all whitespace-nowrap">
+          <i data-lucide="milk" class="w-4 h-4"></i>
+          <span data-i18n="navDairy">Dairy</span>
+        </button>
+        <button onclick="switchTab('agriculture')" id="tab-agriculture" class="nav-tab flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all whitespace-nowrap">
+          <i data-lucide="tractor" class="w-4 h-4"></i>
+          <span data-i18n="navAgriculture">Agriculture</span>
+        </button>
+        <button onclick="switchTab('khata')" id="tab-khata" class="nav-tab flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all whitespace-nowrap">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span data-i18n="navKhata">Khata Book</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- DASHBOARD SECTION -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Welcome Banner -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-farm-800 via-farm-700 to-emerald-700 rounded-3xl p-6 sm:p-7 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-amber-300/15 blur-2xl"></div>
+        <div class="relative z-10">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight" data-i18n="dashWelcome">Welcome to RS Farms</h2>
+          <p class="text-farm-100/95 text-sm mt-1.5 max-w-xl" data-i18n="dashDesc">Track your buffaloes, cows, individual health reports, and crop plots in one place.</p>
+        </div>
+        <div class="relative z-10 flex flex-wrap gap-2.5">
+          <button onclick="openAnimalModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-farm-900 hover:bg-farm-50 font-bold text-sm rounded-xl shadow-md transition-all">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span data-i18n="addAnimal">Add Animal</span>
+          </button>
+          <button onclick="openCropModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm rounded-xl backdrop-blur-sm transition-all">
+            <i data-lucide="sprout" class="w-4 h-4"></i>
+            <span data-i18n="addCrop">Add Crop Plot</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Stat Cards -->
+      <div id="dashboard-stats" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+
+      <!-- Quick Alerts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Upcoming Deliveries -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="baby" class="w-4 h-4"></i>
+              </div>
+              <h3 class="font-bold text-slate-800" data-i18n="upcomingDeliveries">Upcoming Deliveries</h3>
+            </div>
+            <span id="delivery-alert-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">0</span>
+          </div>
+          <div id="delivery-alerts-list" class="p-4 space-y-3"></div>
+        </div>
+
+        <!-- Upcoming Injections -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+                <i data-lucide="syringe" class="w-4 h-4"></i>
+              </div>
+              <h3 class="font-bold text-slate-800" data-i18n="upcomingInjections">Upcoming Injections</h3>
+            </div>
+            <span id="injection-alert-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">0</span>
+          </div>
+          <div id="injection-alerts-list" class="p-4 space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAIRY SECTION -->
+    <section id="view-dairy" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800" data-i18n="dairyTitle">Dairy Livestock</h2>
+          <p class="text-sm text-slate-500 mt-0.5" data-i18n="dairySubtitle">Click on any buffalo or cow to open its detailed individual report.</p>
+        </div>
+        <button onclick="openAnimalModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-farm-600 hover:bg-farm-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="addAnimal">Add Animal</span>
+        </button>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button onclick="setDairyFilter('all')" id="filter-all" class="dairy-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all"></button>
+          <button onclick="setDairyFilter('buffalo')" id="filter-buffalo" class="dairy-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all"></button>
+          <button onclick="setDairyFilter('cow')" id="filter-cow" class="dairy-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all"></button>
+        </div>
+        <div class="relative flex-1 sm:max-w-xs">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="dairy-search" oninput="renderDairy()" type="text" class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-farm-500" />
+        </div>
+      </div>
+
+      <!-- Animals Grid -->
+      <div id="dairy-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- AGRICULTURE SECTION -->
+    <section id="view-agriculture" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800" data-i18n="agriTitle">Agriculture & Crop Plots</h2>
+          <p class="text-sm text-slate-500 mt-0.5" data-i18n="agriSubtitle">Manage sowing dates, fertilizer schedules, watering, and expected harvests.</p>
+        </div>
+        <button onclick="openCropModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-farm-600 hover:bg-farm-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="addCrop">Add Crop Plot</span>
+        </button>
+      </div>
+
+      <!-- Crops Grid -->
+      <div id="crops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- KHATA BOOK SECTION -->
+    <section id="view-khata" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800" data-i18n="khataTitle">Khata Book</h2>
+          <p class="text-sm text-slate-500 mt-0.5" data-i18n="khataSubtitle">Track credit and payments for your milk and agriculture customers.</p>
+        </div>
+        <button onclick="openCustomerModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-farm-600 hover:bg-farm-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span data-i18n="addCustomer">Add Customer</span>
+        </button>
+      </div>
+
+      <!-- Khata Summary Cards -->
+      <div id="khata-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button onclick="setKhataFilter('all')" id="khata-filter-all" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all"></button>
+          <button onclick="setKhataFilter('milk')" id="khata-filter-milk" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all"></button>
+          <button onclick="setKhataFilter('agriculture')" id="khata-filter-agriculture" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all"></button>
+        </div>
+        <div class="relative flex-1 sm:max-w-xs">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="khata-search" oninput="renderKhata()" type="text" class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-farm-500" />
+        </div>
+      </div>
+
+      <!-- Customers Grid -->
+      <div id="khata-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200/80 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span data-i18n="footerNote">RS Farms — Data is saved automatically in your browser.</span>
+      <button onclick="resetSampleData()" class="text-farm-700 hover:underline font-semibold" data-i18n="resetSampleBtn">Reset Sample Data</button>
+    </div>
+  </footer>
+
+  <!-- MODAL: Farm Settings (App Name & Logo Photo) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="text-lg font-bold text-slate-800" data-i18n="settingsTitle">Farm Settings</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="settings-form" onsubmit="saveSettings(event)" class="p-5 space-y-4">
+        <!-- Farm Logo Photo -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-400 to-farm-600 flex items-center justify-center overflow-hidden shrink-0 shadow-sm border border-slate-200">
+            <i id="settings-logo-placeholder" data-lucide="sprout" class="w-8 h-8 text-white"></i>
+            <img id="settings-logo-preview" src="" alt="Logo Preview" class="hidden w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 text-center sm:text-left min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelFarmLogo">App / Farm Logo Photo</label>
+            <p class="text-[11px] text-slate-500 mb-2" data-i18n="photoHint">Take a photo or choose from gallery (auto-compressed).</p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <label for="settings-logo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-farm-600 hover:bg-farm-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span id="settings-logo-btn-label" data-i18n="btnUploadPhoto">Upload Photo</span>
+              </label>
+              <input id="settings-logo-input" type="file" accept="image/*" capture="environment" onchange="handleLogoUpload(event)" class="hidden" />
+              <button type="button" id="settings-logo-remove-btn" onclick="removeLogoPhoto()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btnRemovePhoto">Remove</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelAppNameEn">App / Farm Name (English)</label>
+          <input id="settings-name-en" required type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelAppNameTe">App / Farm Name (Telugu)</label>
+          <input id="settings-name-te" required type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelSubtitleEn">Subtitle (English)</label>
+          <input id="settings-sub-en" type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelSubtitleTe">Subtitle (Telugu)</label>
+          <input id="settings-sub-te" type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-farm-600 hover:bg-farm-700 text-white rounded-xl shadow-sm" data-i18n="btnSave">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Animal -->
+  <div id="animal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 id="animal-modal-title" class="text-lg font-bold text-slate-800"></h3>
+        <button onclick="closeAnimalModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="animal-form" onsubmit="saveAnimal(event)" class="p-5 space-y-4">
+        <input type="hidden" id="animal-id" />
+        <!-- Animal Photo Upload & Live Preview -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div id="animal-photo-preview-wrap" class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+            <span id="animal-photo-placeholder" class="text-3xl">🐄</span>
+            <img id="animal-photo-preview" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 text-center sm:text-left min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelAnimalPhoto">Animal Photo</label>
+            <p class="text-[11px] text-slate-500 mb-2" data-i18n="photoHint">Take a photo or choose from gallery (auto-compressed).</p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <label for="animal-photo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-farm-600 hover:bg-farm-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span id="animal-photo-btn-label" data-i18n="btnUploadPhoto">Upload Photo</span>
+              </label>
+              <input id="animal-photo-input" type="file" accept="image/*" capture="environment" onchange="handleAnimalPhotoUpload(event)" class="hidden" />
+              <button type="button" id="animal-photo-remove-btn" onclick="removeAnimalPhoto()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btnRemovePhoto">Remove</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelNameTag">Name / Tag ID</label>
+          <input id="animal-name" required type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelType">Type</label>
+            <select id="animal-type" onchange="updateAnimalPhotoPreviewUI()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none">
+              <option value="buffalo" data-i18n="typeBuffalo">Buffalo</option>
+              <option value="cow" data-i18n="typeCow">Cow</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelAge">Age (Years)</label>
+            <input id="animal-age" required type="number" step="0.5" min="0" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelBreed">Breed</label>
+            <input id="animal-breed" required type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelStatus">Status</label>
+            <select id="animal-status" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none">
+              <option value="milking" data-i18n="statusMilking">Milking</option>
+              <option value="pregnant" data-i18n="statusPregnant">Pregnant</option>
+              <option value="dry" data-i18n="statusDry">Dry</option>
+              <option value="calf" data-i18n="statusCalf">Calf</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAnimalModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-farm-600 hover:bg-farm-700 text-white rounded-xl shadow-sm" data-i18n="btnSave">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Crop Plot -->
+  <div id="crop-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 id="crop-modal-title" class="text-lg font-bold text-slate-800"></h3>
+        <button onclick="closeCropModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="crop-form" onsubmit="saveCrop(event)" class="p-5 space-y-4">
+        <input type="hidden" id="crop-id" />
+        <!-- Crop Photo Upload & Live Preview -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div id="crop-photo-preview-wrap" class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+            <span id="crop-photo-placeholder" class="text-3xl">🌱</span>
+            <img id="crop-photo-preview" src="" alt="Crop Preview" class="hidden w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 text-center sm:text-left min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelCropPhoto">Crop Photo</label>
+            <p class="text-[11px] text-slate-500 mb-2" data-i18n="photoHint">Take a photo or choose from gallery (auto-compressed).</p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <label for="crop-photo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-farm-600 hover:bg-farm-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span id="crop-photo-btn-label" data-i18n="btnUploadPhoto">Upload Photo</span>
+              </label>
+              <input id="crop-photo-input" type="file" accept="image/*" capture="environment" onchange="handleCropPhotoUpload(event)" class="hidden" />
+              <button type="button" id="crop-photo-remove-btn" onclick="removeCropPhoto()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btnRemovePhoto">Remove</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelCropName">Crop Name</label>
+          <input id="crop-name" required type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelArea">Area (Acres)</label>
+            <input id="crop-area" required type="number" step="0.1" min="0.1" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelSowingDate">Sowing Date</label>
+            <input id="crop-sowing" required type="date" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelFertilizerDate">Fertilizer / Watering</label>
+            <input id="crop-fertilizer" type="date" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelHarvestDate">Expected Harvest</label>
+            <input id="crop-harvest" type="date" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelNotes">Notes</label>
+          <textarea id="crop-notes" rows="2" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCropModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-farm-600 hover:bg-farm-700 text-white rounded-xl shadow-sm" data-i18n="btnSave">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INDIVIDUAL ANIMAL DETAILED REPORT -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+    <div id="printable-report" class="bg-cream rounded-2xl shadow-2xl w-full max-w-4xl my-4 overflow-hidden">
+      <!-- Dynamic Report Content Rendered Here -->
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Customer (Khata Book) -->
+  <div id="customer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 id="customer-modal-title" class="text-lg font-bold text-slate-800"></h3>
+        <button onclick="closeCustomerModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="customer-form" onsubmit="saveCustomer(event)" class="p-5 space-y-4">
+        <input type="hidden" id="customer-id" />
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelCustomerName">Customer Name</label>
+          <input id="customer-name" required type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelCustomerType">Customer Type</label>
+            <select id="customer-type" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none">
+              <option value="milk" data-i18n="custTypeMilk">Milk Customer</option>
+              <option value="agriculture" data-i18n="custTypeAgri">Agriculture Customer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelPhone">Phone Number</label>
+            <input id="customer-phone" type="tel" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelAddress">Address / Village</label>
+          <input id="customer-address" type="text" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" data-i18n="labelNotes">Notes</label>
+          <textarea id="customer-notes" rows="2" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-farm-500/30 focus:border-farm-500 outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCustomerModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-farm-600 hover:bg-farm-700 text-white rounded-xl shadow-sm" data-i18n="btnSave">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMER KHATA LEDGER -->
+  <div id="ledger-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+    <div id="ledger-content" class="bg-cream rounded-2xl shadow-2xl w-full max-w-3xl my-4 overflow-hidden">
+      <!-- Dynamic Ledger Content Rendered Here -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TRANSLATIONS (English & Telugu)
+    // =========================================================================
+    const I18N = {
+      en: {
+        appName: "RS Farms",
+        appSubtitle: "Dairy & Agriculture Manager",
+        navDashboard: "Dashboard",
+        navDairy: "Dairy",
+        navAgriculture: "Agriculture",
+        dashWelcome: "Welcome to RS Farms",
+        dashDesc: "Track your buffaloes, cows, individual health reports, and crop plots in one place.",
+        addAnimal: "Add Animal",
+        editAnimal: "Edit Animal",
+        addCrop: "Add Crop Plot",
+        editCrop: "Edit Crop Plot",
+        statBuffaloes: "Total Buffaloes",
+        statCows: "Total Cows",
+        statPregnant: "Pregnant Animals",
+        statInjections: "Due Injections",
+        statCrops: "Active Crop Plots",
+        upcomingDeliveries: "Upcoming Deliveries",
+        upcomingInjections: "Upcoming Injections",
+        noUpcomingDeliveries: "No upcoming deliveries recorded.",
+        noUpcomingInjections: "No upcoming injections due.",
+        dairyTitle: "Dairy Livestock",
+        dairySubtitle: "Click on any buffalo or cow to open its detailed individual report.",
+        filterAll: "All",
+        filterBuffalo: "Buffaloes",
+        filterCow: "Cows",
+        searchPlaceholder: "Search name, tag, breed...",
+        noAnimalsFound: "No animals found matching your filter.",
+        agriTitle: "Agriculture & Crop Plots",
+        agriSubtitle: "Manage sowing dates, fertilizer schedules, watering, and expected harvests.",
+        noCropsFound: "No crop plots added yet.",
+        footerNote: "RS Farms — Data is saved automatically in your browser.",
+        resetSampleBtn: "Reset Sample Data",
+        labelNameTag: "Name / Tag ID",
+        labelType: "Type",
+        typeBuffalo: "Buffalo",
+        typeCow: "Cow",
+        labelAge: "Age (Years)",
+        labelBreed: "Breed",
+        labelStatus: "Status",
+        statusMilking: "Milking",
+        statusPregnant: "Pregnant",
+        statusDry: "Dry",
+        statusCalf: "Calf",
+        btnCancel: "Cancel",
+        btnSave: "Save",
+        btnEdit: "Edit",
+        btnDelete: "Delete",
+        btnPrint: "Print Report",
+        btnClose: "Close",
+        btnViewReport: "View Report",
+        labelCropName: "Crop Name",
+        labelArea: "Area (Acres)",
+        acres: "Acres",
+        labelSowingDate: "Sowing Date",
+        labelFertilizerDate: "Fertilizer / Watering",
+        labelHarvestDate: "Expected Harvest",
+        labelNotes: "Notes",
+        reportTitle: "Individual Animal Report",
+        sectionBasicMilk: "1. Daily Milk Yield (Liters)",
+        morning: "Morning (L)",
+        evening: "Evening (L)",
+        total: "Total (L)",
+        date: "Date",
+        addMilkLog: "Add Milk Log",
+        noMilkLogs: "No milk logs recorded yet.",
+        sectionInjections: "2. Injections / Vaccination Dates",
+        vaccineName: "Vaccine / Medicine",
+        dateGiven: "Date Given",
+        nextDueDate: "Next Due Date",
+        addInjection: "Add Injection",
+        noInjections: "No injection records yet.",
+        sectionPregnancy: "3. Pregnancy & Delivery Dates",
+        aiDate: "Breeding / AI Date",
+        pregnancyStatus: "Pregnancy Status",
+        confirmed: "Confirmed",
+        pending: "Pending / Not Pregnant",
+        expectedDelivery: "Expected Delivery Date",
+        autoCalcHint: "(Auto-calculated: ~9.3 mo Cow, ~10.2 mo Buffalo)",
+        deliveryHistory: "Delivery History",
+        savePregnancy: "Update Pregnancy Info",
+        sectionHealthNotes: "4. Health / General Notes",
+        saveNotes: "Save Notes",
+        toastSaved: "Saved successfully!",
+        toastDeleted: "Deleted successfully!",
+        toastReset: "Sample data restored!",
+        yrs: "yrs",
+        dueOn: "Due:",
+        expectedOn: "Expected:",
+        labelAnimalPhoto: "Animal Photo",
+        photoHint: "Take a photo or choose from gallery (auto-compressed).",
+        btnUploadPhoto: "Upload Photo",
+        btnChangePhoto: "Change Photo",
+        btnRemovePhoto: "Remove",
+        toastPhotoError: "Could not process image. Please try another photo.",
+        labelCropPhoto: "Crop Photo",
+        settingsTitle: "Farm Settings",
+        labelFarmLogo: "App / Farm Logo Photo",
+        labelAppNameEn: "App / Farm Name (English)",
+        labelAppNameTe: "App / Farm Name (Telugu)",
+        labelSubtitleEn: "Subtitle (English)",
+        labelSubtitleTe: "Subtitle (Telugu)",
+        navKhata: "Khata Book",
+        khataTitle: "Khata Book",
+        khataSubtitle: "Track credit and payments for your milk and agriculture customers.",
+        addCustomer: "Add Customer",
+        editCustomer: "Edit Customer",
+        khataFilterAll: "All",
+        khataFilterMilk: "Milk",
+        khataFilterAgri: "Agriculture",
+        khataSearchPlaceholder: "Search customer name or phone...",
+        noCustomersFound: "No customers found matching your filter.",
+        labelCustomerName: "Customer Name",
+        labelCustomerType: "Customer Type",
+        custTypeMilk: "Milk Customer",
+        custTypeAgri: "Agriculture Customer",
+        labelPhone: "Phone Number",
+        labelAddress: "Address / Village",
+        khataTotalDue: "Total Balance Due",
+        khataTotalGiven: "Total Given (Credit)",
+        khataTotalGot: "Total Received",
+        khataYouGave: "You Gave (Credit)",
+        khataYouGot: "You Got (Payment)",
+        khataBalanceDue: "Balance Due",
+        khataSettled: "Settled",
+        khataAdvance: "Advance",
+        btnOpenLedger: "Open Ledger",
+        khataAddEntry: "Add Entry",
+        khataAmount: "Amount (₹)",
+        khataDescription: "Details / Description",
+        noEntriesYet: "No transactions recorded yet.",
+        statusOnline: "Online",
+        statusOffline: "Offline",
+        btnInstallApp: "Install App",
+        installHelpMsg: "To install: tap your browser menu (⋮ or Share) and choose 'Add to Home screen'.",
+      },
+      te: {
+        appName: "ఆర్ఎస్ ఫార్మ్స్",
+        appSubtitle: "డైరీ & వ్యవసాయ నిర్వహణ",
+        navDashboard: "డాష్‌బోర్డ్",
+        navDairy: "డైరీ",
+        navAgriculture: "వ్యవసాయం",
+        dashWelcome: "ఆర్ఎస్ ఫార్మ్స్‌కు స్వాగతం",
+        dashDesc: "మీ గేదెలు, ఆవులు, వ్యక్తిగత ఆరోగ్య నివేదికలు మరియు పంట పొలాలను ఒకే చోట నిర్వహించండి.",
+        addAnimal: "పశువును జోడించు",
+        editAnimal: "పశువును సవరించు",
+        addCrop: "పంటను జోడించు",
+        editCrop: "పంటను సవరించు",
+        statBuffaloes: "మొత్తం గేదెలు",
+        statCows: "మొత్తం ఆవులు",
+        statPregnant: "గర్భవతులు",
+        statInjections: "రాబోయే టీకాలు",
+        statCrops: "పంట పొలాలు",
+        upcomingDeliveries: "రాబోయే ప్రసవాలు",
+        upcomingInjections: "రాబోయే ఇంజెక్షన్లు / టీకాలు",
+        noUpcomingDeliveries: "రాబోయే ప్రసవ తేదీలు నమోదు కాలేదు.",
+        noUpcomingInjections: "రాబోయే టీకాలు ఏవీ లేవు.",
+        dairyTitle: "డైరీ పశువులు",
+        dairySubtitle: "వ్యక్తిగత నివేదిక చూడటానికి ఏదైనా గేదె లేదా ఆవుపై క్లిక్ చేయండి.",
+        filterAll: "అన్నీ",
+        filterBuffalo: "గేదెలు",
+        filterCow: "ఆవులు",
+        searchPlaceholder: "పేరు, ట్యాగ్, జాతి వెతకండి...",
+        noAnimalsFound: "మీరు వెతికిన పశువులు కనుగొనబడలేదు.",
+        agriTitle: "వ్యవసాయం & పంట పొలాలు",
+        agriSubtitle: "నాటిన తేదీలు, ఎరువులు, నీటి తడులు మరియు కోత తేదీలను నిర్వహించండి.",
+        noCropsFound: "ఇంకా పంట పొలాలు జోడించబడలేదు.",
+        footerNote: "ఆర్ఎస్ ఫార్మ్స్ — డేటా మీ బ్రౌజర్‌లో ఆటోమేటిక్‌గా సేవ్ చేయబడుతుంది.",
+        resetSampleBtn: "నమూనా డేటాను రీసెట్ చేయండి",
+        labelNameTag: "పేరు / ట్యాగ్ నంబర్",
+        labelType: "రకం",
+        typeBuffalo: "గేదె",
+        typeCow: "ఆవు",
+        labelAge: "వయస్సు (సంవత్సరాలు)",
+        labelBreed: "జాతి",
+        labelStatus: "స్థితి",
+        statusMilking: "పాలిచ్చేది",
+        statusPregnant: "గర్భవతి",
+        statusDry: "డ్రై",
+        statusCalf: "లేగదూడ",
+        btnCancel: "రద్దు",
+        btnSave: "సేవ్",
+        btnEdit: "సవరించు",
+        btnDelete: "తొలగించు",
+        btnPrint: "రిపోర్ట్ ప్రింట్",
+        btnClose: "మూసివేయి",
+        btnViewReport: "నివేదిక చూడండి",
+        labelCropName: "పంట పేరు",
+        labelArea: "విస్తీర్ణం (ఎకరాలు)",
+        acres: "ఎకరాలు",
+        labelSowingDate: "నాటిన తేదీ",
+        labelFertilizerDate: "ఎరువులు / నీటి తేదీ",
+        labelHarvestDate: "కోత తేదీ",
+        labelNotes: "గమనికలు",
+        reportTitle: "వ్యక్తిగత పశువు నివేదిక",
+        sectionBasicMilk: "1. రోజువారీ పాల దిగుబడి (లీటర్లు)",
+        morning: "ఉదయం (లీ)",
+        evening: "సాయంత్రం (లీ)",
+        total: "మొత్తం (లీ)",
+        date: "తేదీ",
+        addMilkLog: "పాల లెక్క జోడించు",
+        noMilkLogs: "ఇంకా పాల దిగుబడి నమోదు కాలేదు.",
+        sectionInjections: "2. ఇంజెక్షన్ల / టీకాల తేదీలు",
+        vaccineName: "టీకా / మందు పేరు",
+        dateGiven: "వేసిన తేదీ",
+        nextDueDate: "తదుపరి తేదీ",
+        addInjection: "టీకా జోడించు",
+        noInjections: "ఇంజెక్షన్ల వివరాలు నమోదు కాలేదు.",
+        sectionPregnancy: "3. గర్భం మరియు ప్రసవ తేదీలు",
+        aiDate: "ఎద / AI తేదీ",
+        pregnancyStatus: "గర్భం నిర్ధారణ",
+        confirmed: "నిర్ధారించబడింది",
+        pending: "పెండింగ్ / కాదు",
+        expectedDelivery: "ప్రసవ తేదీ",
+        autoCalcHint: "(ఆటో: ఆవు ~9.3 నెలలు, గేదె ~10.2 నెలలు)",
+        deliveryHistory: "ప్రసవ చరిత్ర",
+        savePregnancy: "గర్భ వివరాలు సేవ్ చేయి",
+        sectionHealthNotes: "4. ఆరోగ్య వివరాలు / గమనికలు",
+        saveNotes: "గమనికలు సేవ్ చేయి",
+        toastSaved: "విజయవంతంగా సేవ్ చేయబడింది!",
+        toastDeleted: "తొలగించబడింది!",
+        toastReset: "నమూనా డేటా పునరుద్ధరించబడింది!",
+        yrs: "సం.",
+        dueOn: "తదుపరి:",
+        expectedOn: "ప్రసవం:",
+        labelAnimalPhoto: "పశువు ఫోటో",
+        photoHint: "కెమెరాతో ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి.",
+        btnUploadPhoto: "ఫోటో అప్‌లోడ్",
+        btnChangePhoto: "ఫోటో మార్చండి",
+        btnRemovePhoto: "తొలగించండి",
+        toastPhotoError: "ఫోటో ప్రాసెస్ చేయడం కుదరలేదు. దయచేసి వేరే ఫోటో ప్రయత్నించండి.",
+        labelCropPhoto: "పంట ఫోటో",
+        settingsTitle: "ఫార్మ్ సెట్టింగ్స్",
+        labelFarmLogo: "యాప్ / ఫార్మ్ లోగో ఫోటో",
+        labelAppNameEn: "యాప్ / ఫార్మ్ పేరు (ఇంగ్లీష్)",
+        labelAppNameTe: "యాప్ / ఫార్మ్ పేరు (తెలుగు)",
+        labelSubtitleEn: "ఉపశీర్షిక (ఇంగ్లీష్)",
+        labelSubtitleTe: "ఉపశీర్షిక (తెలుగు)",
+        navKhata: "ఖాతా పుస్తకం",
+        khataTitle: "ఖాతా పుస్తకం",
+        khataSubtitle: "పాల మరియు వ్యవసాయ కస్టమర్ల బాకీలు మరియు చెల్లింపుల వివరాలు.",
+        addCustomer: "కస్టమర్‌ను జోడించు",
+        editCustomer: "కస్టమర్‌ను సవరించు",
+        khataFilterAll: "అన్నీ",
+        khataFilterMilk: "పాలు",
+        khataFilterAgri: "వ్యవసాయం",
+        khataSearchPlaceholder: "కస్టమర్ పేరు లేదా ఫోన్ వెతకండి...",
+        noCustomersFound: "మీరు వెతికిన కస్టమర్లు కనుగొనబడలేదు.",
+        labelCustomerName: "కస్టమర్ పేరు",
+        labelCustomerType: "కస్టమర్ రకం",
+        custTypeMilk: "పాల కస్టమర్",
+        custTypeAgri: "వ్యవసాయ కస్టమర్",
+        labelPhone: "ఫోన్ నంబర్",
+        labelAddress: "చిరునామా / గ్రామం",
+        khataTotalDue: "మొత్తం రావాల్సిన బాకీ",
+        khataTotalGiven: "మొత్తం ఇచ్చింది (బాకీ)",
+        khataTotalGot: "మొత్తం వచ్చింది",
+        khataYouGave: "ఇచ్చింది (బాకీ)",
+        khataYouGot: "వచ్చింది (చెల్లింపు)",
+        khataBalanceDue: "రావాల్సిన బాకీ",
+        khataSettled: "సరిపోయింది",
+        khataAdvance: "అడ్వాన్స్",
+        btnOpenLedger: "ఖాతా చూడండి",
+        khataAddEntry: "ఎంట్రీ జోడించు",
+        khataAmount: "మొత్తం (₹)",
+        khataDescription: "వివరాలు",
+        noEntriesYet: "ఇంకా లావాదేవీలు నమోదు కాలేదు.",
+        statusOnline: "ఆన్‌లైన్",
+        statusOffline: "ఆఫ్‌లైన్",
+        btnInstallApp: "యాప్ డౌన్‌లోడ్",
+        installHelpMsg: "యాప్ ఇన్‌స్టాల్ చేయడానికి: బ్రౌజర్ మెనూ (⋮ లేదా Share) నొక్కి 'Add to Home screen' ఎంచుకోండి.",
+      }
+    };
+
+    // =========================================================================
+    // 2. SAMPLE DATA & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'rs_farms_data_v1';
+
+    function getDefaultData() {
+      return {
+        animals: [
+          {
+            id: 'a1',
+            name: 'Lakshmi (RS-B01)',
+            type: 'buffalo',
+            breed: 'Murrah',
+            age: 5.5,
+            status: 'pregnant',
+            milkLogs: [
+              { id: 'm1', date: '2026-12-16', morning: 6.5, evening: 5.5 },
+              { id: 'm2', date: '2026-12-15', morning: 6.0, evening: 5.5 }
+            ],
+            injections: [
+              { id: 'i1', name: 'FMD Vaccine', dateGiven: '2026-07-10', nextDueDate: '2027-01-10', notes: 'Routine 6-month booster' },
+              { id: 'i2', name: 'Calcium + B12', dateGiven: '2026-11-20', nextDueDate: '2026-12-22', notes: 'Pregnancy support' }
+            ],
+            pregnancy: {
+              aiDate: '2026-03-10',
+              status: 'confirmed',
+              expectedDeliveryDate: '2027-01-14',
+              history: '2024-11-05: Healthy female calf delivered.'
+            },
+            healthNotes: 'Good appetite. Needs dry fodder + mineral mixture daily.'
+          },
+          {
+            id: 'a2',
+            name: 'Ganga (RS-B02)',
+            type: 'buffalo',
+            breed: 'Graded Murrah',
+            age: 4,
+            status: 'milking',
+            milkLogs: [
+              { id: 'm3', date: '2026-12-16', morning: 7.0, evening: 6.0 }
+            ],
+            injections: [
+              { id: 'i3', name: 'HS + BQ Vaccine', dateGiven: '2026-06-05', nextDueDate: '2027-06-05', notes: 'Annual vaccine' }
+            ],
+            pregnancy: {
+              aiDate: '',
+              status: 'pending',
+              expectedDeliveryDate: '',
+              history: '2026-01-18: Male calf delivered.'
+            },
+            healthNotes: 'High fat milk producer. Active and healthy.'
+          },
+          {
+            id: 'a3',
+            name: 'Kamadhenu (RS-C01)',
+            type: 'cow',
+            breed: 'HF Cross',
+            age: 4.5,
+            status: 'pregnant',
+            milkLogs: [
+              { id: 'm4', date: '2026-12-16', morning: 8.5, evening: 7.5 }
+            ],
+            injections: [
+              { id: 'i4', name: 'Deworming (Albendazole)', dateGiven: '2026-09-20', nextDueDate: '2026-12-20', notes: 'Give oral dose morning' }
+            ],
+            pregnancy: {
+              aiDate: '2026-04-02',
+              status: 'confirmed',
+              expectedDeliveryDate: '2027-01-10',
+              history: '2025-02-12: Healthy female calf.'
+            },
+            healthNotes: 'Check udder hygiene regularly before milking.'
+          },
+          {
+            id: 'a4',
+            name: 'Radha (RS-C02)',
+            type: 'cow',
+            breed: 'Ongole',
+            age: 3,
+            status: 'milking',
+            milkLogs: [
+              { id: 'm5', date: '2026-12-16', morning: 4.5, evening: 4.0 }
+            ],
+            injections: [
+              { id: 'i5', name: 'FMD Vaccine', dateGiven: '2026-08-15', nextDueDate: '2027-02-15', notes: 'No reaction observed' }
+            ],
+            pregnancy: {
+              aiDate: '',
+              status: 'pending',
+              expectedDeliveryDate: '',
+              history: 'First lactation ongoing.'
+            },
+            healthNotes: 'Indigenous breed, very resilient to heat.'
+          }
+        ],
+        crops: [
+          {
+            id: 'c1',
+            name: 'Mangoes / మామిడి తోట (Banganapalli)',
+            area: 3.5,
+            sowingDate: '2022-07-15',
+            fertilizerDate: '2026-12-28',
+            harvestDate: '2027-04-20',
+            notes: 'Flowering stage starting soon. Apply neem oil spray if pests appear.'
+          },
+          {
+            id: 'c2',
+            name: 'Fodder Grass / పశుగ్రాసం (Super Napier)',
+            area: 1.5,
+            sowingDate: '2026-06-10',
+            fertilizerDate: '2026-12-24',
+            harvestDate: '2027-01-15',
+            notes: 'Drip irrigation every 3 days. Daily cut for dairy herd.'
+          }
+        ],
+        customers: [
+          {
+            id: 'k1',
+            name: 'Ramesh Rao',
+            type: 'milk',
+            phone: '98480 12345',
+            address: 'Main Road, Pandilla Palle',
+            notes: 'Daily 2L buffalo milk morning',
+            entries: [
+              { id: 'e1', date: '2026-12-10', type: 'gave', amount: 1800, description: 'Milk bill (1-10 Dec)' },
+              { id: 'e2', date: '2026-12-12', type: 'got', amount: 1000, description: 'Cash received' }
+            ]
+          },
+          {
+            id: 'k2',
+            name: 'Suresh Reddy',
+            type: 'agriculture',
+            phone: '94401 67890',
+            address: 'Temple Street',
+            notes: 'Wholesale mango buyer',
+            entries: [
+              { id: 'e3', date: '2026-12-05', type: 'gave', amount: 5000, description: 'Advance mango crates' },
+              { id: 'e4', date: '2026-12-15', type: 'got', amount: 3500, description: 'PhonePe transfer' }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = {
+      lang: localStorage.getItem('rs_farms_lang') || 'en',
+      activeTab: 'dashboard',
+      dairyFilter: 'all',
+      khataFilter: 'all',
+      data: loadData(),
+      activeReportAnimalId: null,
+      activeLedgerCustomerId: null,
+      tempAnimalPhoto: '',
+      tempCropPhoto: '',
+      tempLogoPhoto: '',
+    };
+
+    function getDefaultSettings() {
+      return {
+        appNameEn: 'RS Farms',
+        appNameTe: 'ఆర్ఎస్ ఫార్మ్స్',
+        subtitleEn: 'Dairy & Agriculture Manager',
+        subtitleTe: 'డైరీ & వ్యవసాయ నిర్వహణ',
+        logoPhoto: ''
+      };
+    }
+
+    function getSettings() {
+      return { ...getDefaultSettings(), ...(state.data.settings || {}) };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.animals) && Array.isArray(parsed.crops)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved data, falling back to defaults.', e);
+      }
+      const def = getDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function persistData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
+    function t(key) {
+      const s = getSettings();
+      if (key === 'appName') return state.lang === 'te' ? s.appNameTe : s.appNameEn;
+      if (key === 'appSubtitle') return state.lang === 'te' ? s.subtitleTe : s.subtitleEn;
+      if (key === 'dashWelcome') {
+        const name = state.lang === 'te' ? s.appNameTe : s.appNameEn;
+        return state.lang === 'te' ? `${name}కు స్వాగతం` : `Welcome to ${name}`;
+      }
+      if (key === 'footerNote') {
+        const name = state.lang === 'te' ? s.appNameTe : s.appNameEn;
+        return state.lang === 'te'
+          ? `${name} — డేటా మీ బ్రౌజర్‌లో ఆటోమేటిక్‌గా సేవ్ చేయబడుతుంది.`
+          : `${name} — Data is saved automatically in your browser.`;
+      }
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${
+        type === 'success' ? 'bg-farm-800 text-white' : 'bg-rose-700 text-white'
+      }`;
+      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 3. LANGUAGE & NAVIGATION
+    // =========================================================================
+    function setLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem('rs_farms_lang', lang);
+      applyTranslations();
+      renderAll();
+    }
+
+    function applyTranslations() {
+      const s = getSettings();
+      document.title = `${t('appName')} - ${t('appSubtitle')}`;
+
+      // Update header logo photo or default icon
+      const logoImg = document.getElementById('brand-logo-img');
+      const logoIcon = document.getElementById('brand-logo-icon');
+      if (logoImg && logoIcon) {
+        if (s.logoPhoto) {
+          logoImg.src = s.logoPhoto;
+          logoImg.classList.remove('hidden');
+          logoIcon.classList.add('hidden');
+        } else {
+          logoImg.src = '';
+          logoImg.classList.add('hidden');
+          logoIcon.classList.remove('hidden');
+        }
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      const searchEl = document.getElementById('dairy-search');
+      if (searchEl) searchEl.placeholder = t('searchPlaceholder');
+      const khataSearchEl = document.getElementById('khata-search');
+      if (khataSearchEl) khataSearchEl.placeholder = t('khataSearchPlaceholder');
+
+      // Update language toggle button styling
+      const enBtn = document.getElementById('lang-en-btn');
+      const teBtn = document.getElementById('lang-te-btn');
+      if (state.lang === 'en') {
+        enBtn.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-farm-900 shadow-sm';
+        teBtn.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 text-farm-100 hover:text-white';
+      } else {
+        teBtn.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-farm-900 shadow-sm';
+        enBtn.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 text-farm-100 hover:text-white';
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['dashboard', 'dairy', 'agriculture', 'khata'].forEach(name => {
+        const view = document.getElementById(`view-${name}`);
+        const btn = document.getElementById(`tab-${name}`);
+        if (!view || !btn) return;
+        if (name === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 text-sm font-bold rounded-xl bg-white text-farm-900 shadow-sm transition-all whitespace-nowrap';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl text-farm-100/90 hover:bg-white/10 hover:text-white transition-all whitespace-nowrap';
+        }
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderDairy();
+      renderCrops();
+      renderKhata();
+      if (state.activeReportAnimalId) {
+        renderReportModalContent(state.activeReportAnimalId);
+      }
+      if (state.activeLedgerCustomerId) {
+        renderLedgerModalContent(state.activeLedgerCustomerId);
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      const animals = state.data.animals;
+      const buffaloes = animals.filter(a => a.type === 'buffalo').length;
+      const cows = animals.filter(a => a.type === 'cow').length;
+      const pregnant = animals.filter(a => a.status === 'pregnant' || (a.pregnancy && a.pregnancy.status === 'confirmed')).length;
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const upcomingInjections = [];
+      animals.forEach(a => {
+        (a.injections || []).forEach(inj => {
+          if (inj.nextDueDate && inj.nextDueDate >= todayStr) {
+            upcomingInjections.push({ animal: a, inj });
+          }
+        });
+      });
+      upcomingInjections.sort((x, y) => x.inj.nextDueDate.localeCompare(y.inj.nextDueDate));
+
+      const upcomingDeliveries = animals
+        .filter(a => a.pregnancy && a.pregnancy.status === 'confirmed' && a.pregnancy.expectedDeliveryDate)
+        .sort((x, y) => x.pregnancy.expectedDeliveryDate.localeCompare(y.pregnancy.expectedDeliveryDate));
+
+      const statsHtml = [
+        { label: t('statBuffaloes'), value: buffaloes, icon: 'milk', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-100/80' },
+        { label: t('statCows'), value: cows, icon: 'heart-handshake', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-100/80' },
+        { label: t('statPregnant'), value: pregnant, icon: 'baby', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-100/80' },
+        { label: t('statInjections'), value: upcomingInjections.length, icon: 'syringe', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-100/80' },
+        { label: t('statCrops'), value: state.data.crops.length, icon: 'sprout', bg: 'bg-farm-50', text: 'text-farm-700', border: 'border-farm-100/80' },
+      ].map(s => `
+        <div class="farm-card bg-white/95 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border ${s.border} shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div class="w-10 h-10 rounded-xl ${s.bg} ${s.text} flex items-center justify-center">
+              <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="text-2xl sm:text-3xl font-extrabold text-slate-800">${s.value}</span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-600 leading-snug">${s.label}</p>
+        </div>
+      `).join('');
+      document.getElementById('dashboard-stats').innerHTML = statsHtml;
+
+      // Deliveries list
+      document.getElementById('delivery-alert-count').textContent = upcomingDeliveries.length;
+      const delEl = document.getElementById('delivery-alerts-list');
+      if (upcomingDeliveries.length === 0) {
+        delEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">${t('noUpcomingDeliveries')}</p>`;
+      } else {
+        delEl.innerHTML = upcomingDeliveries.map(a => `
+          <div onclick="openReportModal('${a.id}')" class="cursor-pointer flex items-center justify-between p-3 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-100 transition-colors">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-slate-800 truncate">${a.name}</p>
+              <p class="text-xs text-slate-500">${a.type === 'buffalo' ? t('typeBuffalo') : t('typeCow')} • ${a.breed}</p>
+            </div>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-amber-800 border border-amber-200">
+              ${t('expectedOn')} ${a.pregnancy.expectedDeliveryDate}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // Injections list
+      document.getElementById('injection-alert-count').textContent = upcomingInjections.length;
+      const injEl = document.getElementById('injection-alerts-list');
+      if (upcomingInjections.length === 0) {
+        injEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">${t('noUpcomingInjections')}</p>`;
+      } else {
+        injEl.innerHTML = upcomingInjections.slice(0, 6).map(item => `
+          <div onclick="openReportModal('${item.animal.id}')" class="cursor-pointer flex items-center justify-between p-3 rounded-xl bg-rose-50/70 hover:bg-rose-100/70 border border-rose-100 transition-colors">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-slate-800 truncate">${item.animal.name} — ${item.inj.name}</p>
+              <p class="text-xs text-slate-500">${item.inj.notes || ''}</p>
+            </div>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-rose-800 border border-rose-200">
+              ${t('dueOn')} ${item.inj.nextDueDate}
+            </span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. DAIRY SECTION
+    // =========================================================================
+    function setDairyFilter(f) {
+      state.dairyFilter = f;
+      renderDairy();
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        milking: { label: t('statusMilking'), cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        pregnant: { label: t('statusPregnant'), cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+        dry: { label: t('statusDry'), cls: 'bg-slate-100 text-slate-600 border-slate-200' },
+        calf: { label: t('statusCalf'), cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+      };
+      return map[status] || map.milking;
+    }
+
+    function renderDairy() {
+      // Update filter buttons
+      ['all', 'buffalo', 'cow'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        const label = f === 'all' ? t('filterAll') : (f === 'buffalo' ? t('filterBuffalo') : t('filterCow'));
+        btn.textContent = label;
+        btn.className = `dairy-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+          state.dairyFilter === f ? 'bg-white text-farm-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      const query = (document.getElementById('dairy-search')?.value || '').toLowerCase();
+      const filtered = state.data.animals.filter(a => {
+        const matchesFilter = state.dairyFilter === 'all' || a.type === state.dairyFilter;
+        const matchesSearch = !query || a.name.toLowerCase().includes(query) || a.breed.toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      const grid = document.getElementById('dairy-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400 text-sm">${t('noAnimalsFound')}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
+        const isBuffalo = a.type === 'buffalo';
+        const badge = getStatusBadge(a.status);
+        const latestMilk = (a.milkLogs && a.milkLogs[0]) ? (Number(a.milkLogs[0].morning) + Number(a.milkLogs[0].evening)).toFixed(1) : null;
+        return `
+          <div class="farm-card bg-white/95 rounded-2xl border border-slate-200/80 shadow-sm hover:border-farm-300 overflow-hidden flex flex-col">
+            <div onclick="openReportModal('${a.id}')" class="p-5 flex-1 cursor-pointer">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg overflow-hidden border ${
+                    isBuffalo ? 'bg-blue-100 text-blue-800 border-blue-200/70' : 'bg-amber-100 text-amber-800 border-amber-200/70'
+                  }">
+                    ${a.photo ? `<img src="${a.photo}" alt="${a.name}" class="w-full h-full object-cover" />` : (isBuffalo ? '🐃' : '🐄')}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-slate-800 truncate">${a.name}</h3>
+                    <p class="text-xs text-slate-500">${isBuffalo ? t('typeBuffalo') : t('typeCow')} • ${a.breed} • ${a.age} ${t('yrs')}</p>
+                  </div>
+                </div>
+                <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${badge.cls}">${badge.label}</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs mt-3">
+                <div class="bg-slate-50 rounded-xl p-2.5">
+                  <span class="text-slate-400 block">${t('total')}</span>
+                  <span class="font-bold text-slate-700">${latestMilk ? latestMilk + ' L' : '—'}</span>
+                </div>
+                <div class="bg-purple-50/70 rounded-xl p-2.5">
+                  <span class="text-purple-600 block">${t('expectedDelivery')}</span>
+                  <span class="font-bold text-purple-900">${a.pregnancy && a.pregnancy.expectedDeliveryDate ? a.pregnancy.expectedDeliveryDate : '—'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button onclick="openReportModal('${a.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-farm-700 hover:text-farm-800">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                ${t('btnViewReport')}
+              </button>
+              <div class="flex items-center gap-1">
+                <button onclick="openAnimalModal('${a.id}')" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 rounded-lg" title="${t('btnEdit')}">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteAnimal('${a.id}')" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg" title="${t('btnDelete')}">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function updateAnimalPhotoPreviewUI() {
+      const preview = document.getElementById('animal-photo-preview');
+      const placeholder = document.getElementById('animal-photo-placeholder');
+      const removeBtn = document.getElementById('animal-photo-remove-btn');
+      const btnLabel = document.getElementById('animal-photo-btn-label');
+      const typeVal = document.getElementById('animal-type')?.value || 'cow';
+      if (placeholder) placeholder.textContent = typeVal === 'buffalo' ? '🐃' : '🐄';
+
+      if (state.tempAnimalPhoto) {
+        preview.src = state.tempAnimalPhoto;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+        btnLabel.textContent = t('btnChangePhoto');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+        btnLabel.textContent = t('btnUploadPhoto');
+      }
+    }
+
+    function handleAnimalPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 400;
+          let width = img.width;
+          let height = img.height;
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          state.tempAnimalPhoto = canvas.toDataURL('image/jpeg', 0.75);
+          updateAnimalPhotoPreviewUI();
+          lucide.createIcons();
+        };
+        img.onerror = () => showToast(t('toastPhotoError'), 'error');
+        img.src = e.target.result;
+      };
+      reader.onerror = () => showToast(t('toastPhotoError'), 'error');
+      reader.readAsDataURL(file);
+    }
+
+    function removeAnimalPhoto() {
+      state.tempAnimalPhoto = '';
+      const input = document.getElementById('animal-photo-input');
+      if (input) input.value = '';
+      updateAnimalPhotoPreviewUI();
+    }
+
+    function openAnimalModal(id = null) {
+      const modal = document.getElementById('animal-modal');
+      const form = document.getElementById('animal-form');
+      form.reset();
+      state.tempAnimalPhoto = '';
+      document.getElementById('animal-id').value = id || '';
+      document.getElementById('animal-modal-title').textContent = id ? t('editAnimal') : t('addAnimal');
+      if (id) {
+        const a = state.data.animals.find(x => x.id === id);
+        if (a) {
+          document.getElementById('animal-name').value = a.name;
+          document.getElementById('animal-type').value = a.type;
+          document.getElementById('animal-age').value = a.age;
+          document.getElementById('animal-breed').value = a.breed;
+          document.getElementById('animal-status').value = a.status;
+          state.tempAnimalPhoto = a.photo || '';
+        }
+      }
+      updateAnimalPhotoPreviewUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAnimalModal() {
+      const modal = document.getElementById('animal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAnimal(e) {
+      e.preventDefault();
+      const id = document.getElementById('animal-id').value;
+      const payload = {
+        name: document.getElementById('animal-name').value.trim(),
+        type: document.getElementById('animal-type').value,
+        age: parseFloat(document.getElementById('animal-age').value) || 0,
+        breed: document.getElementById('animal-breed').value.trim(),
+        status: document.getElementById('animal-status').value,
+        photo: state.tempAnimalPhoto || '',
+      };
+      if (id) {
+        const idx = state.data.animals.findIndex(x => x.id === id);
+        if (idx !== -1) state.data.animals[idx] = { ...state.data.animals[idx], ...payload };
+      } else {
+        state.data.animals.unshift({
+          id: 'a' + Date.now(),
+          ...payload,
+          milkLogs: [],
+          injections: [],
+          pregnancy: { aiDate: '', status: 'pending', expectedDeliveryDate: '', history: '' },
+          healthNotes: ''
+        });
+      }
+      persistData();
+      closeAnimalModal();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteAnimal(id) {
+      state.data.animals = state.data.animals.filter(a => a.id !== id);
+      persistData();
+      renderAll();
+      showToast(t('toastDeleted'), 'error');
+    }
+
+    // =========================================================================
+    // 6. INDIVIDUAL ANIMAL DETAILED REPORT MODAL
+    // =========================================================================
+    function openReportModal(id) {
+      state.activeReportAnimalId = id;
+      const modal = document.getElementById('report-modal');
+      renderReportModalContent(id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeReportModal() {
+      state.activeReportAnimalId = null;
+      const modal = document.getElementById('report-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderReportModalContent(id) {
+      const a = state.data.animals.find(x => x.id === id);
+      if (!a) return;
+      const isBuffalo = a.type === 'buffalo';
+      const badge = getStatusBadge(a.status);
+      const preg = a.pregnancy || { aiDate: '', status: 'pending', expectedDeliveryDate: '', history: '' };
+
+      const container = document.getElementById('printable-report');
+      container.innerHTML = `
+        <!-- Report Header -->
+        <div class="bg-farm-800 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="relative group shrink-0">
+              <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-3xl overflow-hidden">
+                ${a.photo ? `<img src="${a.photo}" alt="${a.name}" class="w-full h-full object-cover" />` : (isBuffalo ? '🐃' : '🐄')}
+              </div>
+              <label for="report-photo-input" title="${a.photo ? t('btnChangePhoto') : t('btnUploadPhoto')}" class="no-print absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-white text-farm-800 shadow-md flex items-center justify-center cursor-pointer hover:bg-farm-50 transition-colors border border-farm-200">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              </label>
+              <input id="report-photo-input" type="file" accept="image/*" capture="environment" onchange="handleReportPhotoUpload(event, '${a.id}')" class="hidden no-print" />
+            </div>
+            <div>
+              <p class="text-xs text-farm-200 uppercase tracking-wider font-semibold">${t('reportTitle')} • ${t('appName')}</p>
+              <h2 class="text-xl font-bold leading-tight">${a.name}</h2>
+              <p class="text-xs text-farm-100 mt-0.5">${isBuffalo ? t('typeBuffalo') : t('typeCow')} • ${a.breed} • ${a.age} ${t('yrs')} • <span class="font-bold">${badge.label}</span></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold transition-colors">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              ${t('btnPrint')}
+            </button>
+            <button onclick="closeReportModal()" class="p-2 bg-white/15 hover:bg-white/25 rounded-xl transition-colors" title="${t('btnClose')}">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-5">
+          <!-- 1. DAILY MILK YIELD -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="milk" class="w-5 h-5 text-blue-600"></i>
+              <h3 class="font-bold text-slate-800">${t('sectionBasicMilk')}</h3>
+            </div>
+            <form onsubmit="addMilkLog(event, '${a.id}')" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 no-print">
+              <input id="milk-date" type="date" required value="${new Date().toISOString().split('T')[0]}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <input id="milk-morning" type="number" step="0.1" min="0" required placeholder="${t('morning')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <input id="milk-evening" type="number" step="0.1" min="0" required placeholder="${t('evening')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <button type="submit" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold">${t('addMilkLog')}</button>
+            </form>
+            ${a.milkLogs && a.milkLogs.length > 0 ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                      <th class="px-3 py-2 rounded-l-lg">${t('date')}</th>
+                      <th class="px-3 py-2">${t('morning')}</th>
+                      <th class="px-3 py-2">${t('evening')}</th>
+                      <th class="px-3 py-2">${t('total')}</th>
+                      <th class="px-3 py-2 rounded-r-lg no-print"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${a.milkLogs.map(m => `
+                      <tr>
+                        <td class="px-3 py-2 font-medium">${m.date}</td>
+                        <td class="px-3 py-2">${m.morning} L</td>
+                        <td class="px-3 py-2">${m.evening} L</td>
+                        <td class="px-3 py-2 font-bold text-blue-700">${(Number(m.morning) + Number(m.evening)).toFixed(1)} L</td>
+                        <td class="px-3 py-2 text-right no-print">
+                          <button onclick="deleteMilkLog('${a.id}', '${m.id}')" class="text-rose-500 hover:text-rose-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-xs text-slate-400">${t('noMilkLogs')}</p>`}
+          </div>
+
+          <!-- 2. INJECTIONS / VACCINATION DATES -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="syringe" class="w-5 h-5 text-rose-600"></i>
+              <h3 class="font-bold text-slate-800">${t('sectionInjections')}</h3>
+            </div>
+            <form onsubmit="addInjection(event, '${a.id}')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-4 no-print">
+              <input id="inj-name" type="text" required placeholder="${t('vaccineName')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <input id="inj-given" type="date" required title="${t('dateGiven')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <input id="inj-due" type="date" title="${t('nextDueDate')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <input id="inj-notes" type="text" placeholder="${t('labelNotes')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+              <button type="submit" class="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold">${t('addInjection')}</button>
+            </form>
+            ${a.injections && a.injections.length > 0 ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                      <th class="px-3 py-2 rounded-l-lg">${t('vaccineName')}</th>
+                      <th class="px-3 py-2">${t('dateGiven')}</th>
+                      <th class="px-3 py-2">${t('nextDueDate')}</th>
+                      <th class="px-3 py-2">${t('labelNotes')}</th>
+                      <th class="px-3 py-2 rounded-r-lg no-print"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${a.injections.map(inj => `
+                      <tr>
+                        <td class="px-3 py-2 font-semibold text-slate-800">${inj.name}</td>
+                        <td class="px-3 py-2">${inj.dateGiven}</td>
+                        <td class="px-3 py-2 font-bold text-rose-700">${inj.nextDueDate || '—'}</td>
+                        <td class="px-3 py-2 text-slate-500">${inj.notes || '—'}</td>
+                        <td class="px-3 py-2 text-right no-print">
+                          <button onclick="deleteInjection('${a.id}', '${inj.id}')" class="text-rose-500 hover:text-rose-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-xs text-slate-400">${t('noInjections')}</p>`}
+          </div>
+
+          <!-- 3. PREGNANCY & DELIVERY DATES -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="baby" class="w-5 h-5 text-purple-600"></i>
+                <h3 class="font-bold text-slate-800">${t('sectionPregnancy')}</h3>
+              </div>
+              <span class="text-[11px] text-slate-400">${t('autoCalcHint')}</span>
+            </div>
+            <form onsubmit="savePregnancyInfo(event, '${a.id}')" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t('aiDate')}</label>
+                  <input id="preg-ai-date" type="date" value="${preg.aiDate || ''}" onchange="autoCalcDelivery('${a.type}')" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t('pregnancyStatus')}</label>
+                  <select id="preg-status" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white outline-none focus:border-purple-500">
+                    <option value="pending" ${preg.status === 'pending' ? 'selected' : ''}>${t('pending')}</option>
+                    <option value="confirmed" ${preg.status === 'confirmed' ? 'selected' : ''}>${t('confirmed')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t('expectedDelivery')}</label>
+                  <input id="preg-delivery-date" type="date" value="${preg.expectedDeliveryDate || ''}" class="w-full px-3 py-2 border border-purple-200 bg-purple-50/40 rounded-xl text-xs font-bold text-purple-900 outline-none focus:border-purple-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t('deliveryHistory')}</label>
+                <textarea id="preg-history" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-purple-500">${preg.history || ''}</textarea>
+              </div>
+              <div class="flex justify-end no-print">
+                <button type="submit" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold">${t('savePregnancy')}</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 4. HEALTH / GENERAL NOTES -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="clipboard-list" class="w-5 h-5 text-farm-600"></i>
+              <h3 class="font-bold text-slate-800">${t('sectionHealthNotes')}</h3>
+            </div>
+            <form onsubmit="saveHealthNotes(event, '${a.id}')" class="space-y-3">
+              <textarea id="animal-health-notes" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:border-farm-500">${a.healthNotes || ''}</textarea>
+              <div class="flex justify-end no-print">
+                <button type="submit" class="px-4 py-2 bg-farm-600 hover:bg-farm-700 text-white rounded-xl text-xs font-semibold">${t('saveNotes')}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function autoCalcDelivery(animalType) {
+      const aiDateStr = document.getElementById('preg-ai-date').value;
+      if (!aiDateStr) return;
+      const d = new Date(aiDateStr);
+      // ~283 days (9.3 months) for cow, ~310 days (10.2 months) for buffalo
+      const gestationDays = animalType === 'buffalo' ? 310 : 283;
+      d.setDate(d.getDate() + gestationDays);
+      document.getElementById('preg-delivery-date').value = d.toISOString().split('T')[0];
+    }
+
+    function addMilkLog(e, animalId) {
+      e.preventDefault();
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      a.milkLogs = a.milkLogs || [];
+      a.milkLogs.unshift({
+        id: 'm' + Date.now(),
+        date: document.getElementById('milk-date').value,
+        morning: parseFloat(document.getElementById('milk-morning').value) || 0,
+        evening: parseFloat(document.getElementById('milk-evening').value) || 0
+      });
+      persistData();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteMilkLog(animalId, logId) {
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      a.milkLogs = (a.milkLogs || []).filter(m => m.id !== logId);
+      persistData();
+      renderAll();
+    }
+
+    function addInjection(e, animalId) {
+      e.preventDefault();
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      a.injections = a.injections || [];
+      a.injections.unshift({
+        id: 'i' + Date.now(),
+        name: document.getElementById('inj-name').value.trim(),
+        dateGiven: document.getElementById('inj-given').value,
+        nextDueDate: document.getElementById('inj-due').value,
+        notes: document.getElementById('inj-notes').value.trim()
+      });
+      persistData();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteInjection(animalId, injId) {
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      a.injections = (a.injections || []).filter(i => i.id !== injId);
+      persistData();
+      renderAll();
+    }
+
+    function savePregnancyInfo(e, animalId) {
+      e.preventDefault();
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      const status = document.getElementById('preg-status').value;
+      a.pregnancy = {
+        aiDate: document.getElementById('preg-ai-date').value,
+        status,
+        expectedDeliveryDate: document.getElementById('preg-delivery-date').value,
+        history: document.getElementById('preg-history').value.trim()
+      };
+      if (status === 'confirmed') a.status = 'pregnant';
+      persistData();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function saveHealthNotes(e, animalId) {
+      e.preventDefault();
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      a.healthNotes = document.getElementById('animal-health-notes').value.trim();
+      persistData();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function handleReportPhotoUpload(event, animalId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const a = state.data.animals.find(x => x.id === animalId);
+      if (!a) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 400;
+          let width = img.width;
+          let height = img.height;
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          a.photo = canvas.toDataURL('image/jpeg', 0.75);
+          persistData();
+          renderAll();
+          showToast(t('toastSaved'));
+        };
+        img.onerror = () => showToast(t('toastPhotoError'), 'error');
+        img.src = e.target.result;
+      };
+      reader.onerror = () => showToast(t('toastPhotoError'), 'error');
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 7. AGRICULTURE / CROPS SECTION
+    // =========================================================================
+    function renderCrops() {
+      const grid = document.getElementById('crops-grid');
+      if (!grid) return;
+
+      if (!state.data.crops || state.data.crops.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400 text-sm">${t('noCropsFound')}</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.data.crops.map(c => `
+        <div class="farm-card bg-white/95 rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-12 h-12 rounded-xl bg-farm-100 text-farm-700 flex items-center justify-center overflow-hidden border border-farm-200/70">
+                    ${c.photo ? `<img src="${c.photo}" alt="${c.name}" class="w-full h-full object-cover" />` : `<i data-lucide="sprout" class="w-6 h-6"></i>`}
+                  </div>
+                  <label for="crop-card-photo-${c.id}" title="${c.photo ? t('btnChangePhoto') : t('btnUploadPhoto')}" class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-white text-farm-700 shadow border border-farm-200 flex items-center justify-center cursor-pointer hover:bg-farm-50 transition-colors">
+                    <i data-lucide="camera" class="w-3 h-3"></i>
+                  </label>
+                  <input id="crop-card-photo-${c.id}" type="file" accept="image/*" capture="environment" onchange="handleCropCardPhotoUpload(event, '${c.id}')" class="hidden" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-slate-800 truncate">${c.name}</h3>
+                  <p class="text-xs text-slate-500 font-medium">${c.area} ${t('acres')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openCropModal('${c.id}')" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg" title="${t('btnEdit')}">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteCrop('${c.id}')" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg" title="${t('btnDelete')}">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <span class="text-slate-400 block">${t('labelSowingDate')}</span>
+                <span class="font-bold text-slate-700">${c.sowingDate || '—'}</span>
+              </div>
+              <div class="bg-amber-50/70 rounded-xl p-2.5">
+                <span class="text-amber-700 block">${t('labelFertilizerDate')}</span>
+                <span class="font-bold text-amber-900">${c.fertilizerDate || '—'}</span>
+              </div>
+              <div class="bg-farm-50/70 rounded-xl p-2.5">
+                <span class="text-farm-700 block">${t('labelHarvestDate')}</span>
+                <span class="font-bold text-farm-900">${c.harvestDate || '—'}</span>
+              </div>
+            </div>
+
+            ${c.notes ? `<p class="text-xs text-slate-600 mt-3 bg-slate-50/80 rounded-xl p-2.5">${c.notes}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function updateCropPhotoPreviewUI() {
+      const preview = document.getElementById('crop-photo-preview');
+      const placeholder = document.getElementById('crop-photo-placeholder');
+      const removeBtn = document.getElementById('crop-photo-remove-btn');
+      const btnLabel = document.getElementById('crop-photo-btn-label');
+      if (state.tempCropPhoto) {
+        preview.src = state.tempCropPhoto;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+        btnLabel.textContent = t('btnChangePhoto');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+        btnLabel.textContent = t('btnUploadPhoto');
+      }
+    }
+
+    function compressImageFile(file, onSuccess) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 400;
+          let width = img.width;
+          let height = img.height;
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          onSuccess(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.onerror = () => showToast(t('toastPhotoError'), 'error');
+        img.src = e.target.result;
+      };
+      reader.onerror = () => showToast(t('toastPhotoError'), 'error');
+      reader.readAsDataURL(file);
+    }
+
+    function handleCropPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        state.tempCropPhoto = dataUrl;
+        updateCropPhotoPreviewUI();
+        lucide.createIcons();
+      });
+    }
+
+    function handleCropCardPhotoUpload(event, cropId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const c = state.data.crops.find(x => x.id === cropId);
+      if (!c) return;
+      compressImageFile(file, (dataUrl) => {
+        c.photo = dataUrl;
+        persistData();
+        renderAll();
+        showToast(t('toastSaved'));
+      });
+    }
+
+    function removeCropPhoto() {
+      state.tempCropPhoto = '';
+      const input = document.getElementById('crop-photo-input');
+      if (input) input.value = '';
+      updateCropPhotoPreviewUI();
+    }
+
+    function openCropModal(id = null) {
+      const modal = document.getElementById('crop-modal');
+      const form = document.getElementById('crop-form');
+      form.reset();
+      state.tempCropPhoto = '';
+      document.getElementById('crop-id').value = id || '';
+      document.getElementById('crop-modal-title').textContent = id ? t('editCrop') : t('addCrop');
+      if (id) {
+        const c = state.data.crops.find(x => x.id === id);
+        if (c) {
+          document.getElementById('crop-name').value = c.name;
+          document.getElementById('crop-area').value = c.area;
+          document.getElementById('crop-sowing').value = c.sowingDate || '';
+          document.getElementById('crop-fertilizer').value = c.fertilizerDate || '';
+          document.getElementById('crop-harvest').value = c.harvestDate || '';
+          document.getElementById('crop-notes').value = c.notes || '';
+          state.tempCropPhoto = c.photo || '';
+        }
+      }
+      updateCropPhotoPreviewUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCropModal() {
+      const modal = document.getElementById('crop-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCrop(e) {
+      e.preventDefault();
+      const id = document.getElementById('crop-id').value;
+      const payload = {
+        name: document.getElementById('crop-name').value.trim(),
+        area: parseFloat(document.getElementById('crop-area').value) || 0,
+        sowingDate: document.getElementById('crop-sowing').value,
+        fertilizerDate: document.getElementById('crop-fertilizer').value,
+        harvestDate: document.getElementById('crop-harvest').value,
+        notes: document.getElementById('crop-notes').value.trim(),
+        photo: state.tempCropPhoto || '',
+      };
+      if (id) {
+        const idx = state.data.crops.findIndex(x => x.id === id);
+        if (idx !== -1) state.data.crops[idx] = { ...state.data.crops[idx], ...payload };
+      } else {
+        state.data.crops.unshift({ id: 'c' + Date.now(), ...payload });
+      }
+      persistData();
+      closeCropModal();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteCrop(id) {
+      state.data.crops = state.data.crops.filter(c => c.id !== id);
+      persistData();
+      renderAll();
+      showToast(t('toastDeleted'), 'error');
+    }
+
+    function resetSampleData() {
+      state.data = getDefaultData();
+      persistData();
+      renderAll();
+      showToast(t('toastReset'));
+    }
+
+    // =========================================================================
+    // 7B. KHATA BOOK (CUSTOMERS & LEDGER)
+    // =========================================================================
+    function getCustomerTotals(c) {
+      const entries = c.entries || [];
+      let gave = 0;
+      let got = 0;
+      entries.forEach(e => {
+        const amt = Number(e.amount) || 0;
+        if (e.type === 'gave') gave += amt;
+        else if (e.type === 'got') got += amt;
+      });
+      return { gave, got, balance: gave - got };
+    }
+
+    function setKhataFilter(f) {
+      state.khataFilter = f;
+      renderKhata();
+    }
+
+    function renderKhata() {
+      const grid = document.getElementById('khata-grid');
+      const summaryEl = document.getElementById('khata-summary');
+      if (!grid || !summaryEl) return;
+
+      if (!Array.isArray(state.data.customers)) {
+        state.data.customers = [];
+      }
+
+      // Filter buttons
+      ['all', 'milk', 'agriculture'].forEach(f => {
+        const btn = document.getElementById(`khata-filter-${f}`);
+        if (!btn) return;
+        const label = f === 'all' ? t('khataFilterAll') : (f === 'milk' ? t('khataFilterMilk') : t('khataFilterAgri'));
+        btn.textContent = label;
+        btn.className = `flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+          state.khataFilter === f ? 'bg-white text-farm-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      // Summary totals across all customers
+      let totalGave = 0;
+      let totalGot = 0;
+      state.data.customers.forEach(c => {
+        const totals = getCustomerTotals(c);
+        totalGave += totals.gave;
+        totalGot += totals.got;
+      });
+      const totalBalance = totalGave - totalGot;
+
+      summaryEl.innerHTML = [
+        { label: t('khataTotalDue'), value: `₹${Math.abs(totalBalance).toLocaleString('en-IN')}`, icon: 'wallet', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200/80' },
+        { label: t('khataTotalGiven'), value: `₹${totalGave.toLocaleString('en-IN')}`, icon: 'arrow-up-right', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200/80' },
+        { label: t('khataTotalGot'), value: `₹${totalGot.toLocaleString('en-IN')}`, icon: 'arrow-down-left', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200/80' },
+      ].map(s => `
+        <div class="bg-white/95 rounded-2xl p-4 border ${s.border} shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">${s.label}</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">${s.value}</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl ${s.bg} ${s.text} flex items-center justify-center shrink-0">
+            <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `).join('');
+
+      const query = (document.getElementById('khata-search')?.value || '').toLowerCase();
+      const filtered = state.data.customers.filter(c => {
+        const matchesFilter = state.khataFilter === 'all' || c.type === state.khataFilter;
+        const matchesSearch = !query || c.name.toLowerCase().includes(query) || (c.phone || '').toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400 text-sm">${t('noCustomersFound')}</div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const isMilk = c.type === 'milk';
+        const { gave, got, balance } = getCustomerTotals(c);
+        const balColor = balance > 0 ? 'text-rose-700 bg-rose-50 border-rose-200' : (balance < 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-slate-600 bg-slate-100 border-slate-200');
+        const balLabel = balance > 0 ? t('khataBalanceDue') : (balance < 0 ? t('khataAdvance') : t('khataSettled'));
+
+        return `
+          <div class="farm-card bg-white/95 rounded-2xl border border-slate-200/80 shadow-sm hover:border-farm-300 overflow-hidden flex flex-col">
+            <div onclick="openLedgerModal('${c.id}')" class="p-5 flex-1 cursor-pointer">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
+                    isMilk ? 'bg-blue-100 text-blue-700 border-blue-200/70' : 'bg-farm-100 text-farm-700 border-farm-200/70'
+                  }">
+                    <i data-lucide="${isMilk ? 'milk' : 'sprout'}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-slate-800 truncate">${c.name}</h3>
+                    <p class="text-xs text-slate-500 truncate">${isMilk ? t('custTypeMilk') : t('custTypeAgri')}${c.phone ? ' • ' + c.phone : ''}</p>
+                  </div>
+                </div>
+                <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${balColor}">${balLabel}</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-xs mt-3">
+                <div class="bg-rose-50/70 rounded-xl p-2">
+                  <span class="text-rose-600 block">${t('khataYouGave')}</span>
+                  <span class="font-bold text-rose-900">₹${gave.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="bg-emerald-50/70 rounded-xl p-2">
+                  <span class="text-emerald-600 block">${t('khataYouGot')}</span>
+                  <span class="font-bold text-emerald-900">₹${got.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-2">
+                  <span class="text-slate-500 block">${balLabel}</span>
+                  <span class="font-extrabold text-slate-800">₹${Math.abs(balance).toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+              ${c.address ? `<p class="text-[11px] text-slate-500 mt-2.5 truncate"><i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i>${c.address}</p>` : ''}
+            </div>
+
+            <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button onclick="openLedgerModal('${c.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-farm-700 hover:text-farm-800">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                ${t('btnOpenLedger')}
+              </button>
+              <div class="flex items-center gap-1">
+                <button onclick="openCustomerModal('${c.id}')" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 rounded-lg" title="${t('btnEdit')}">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteCustomer('${c.id}')" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg" title="${t('btnDelete')}">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openCustomerModal(id = null) {
+      const modal = document.getElementById('customer-modal');
+      const form = document.getElementById('customer-form');
+      form.reset();
+      document.getElementById('customer-id').value = id || '';
+      document.getElementById('customer-modal-title').textContent = id ? t('editCustomer') : t('addCustomer');
+      if (id) {
+        const c = (state.data.customers || []).find(x => x.id === id);
+        if (c) {
+          document.getElementById('customer-name').value = c.name;
+          document.getElementById('customer-type').value = c.type;
+          document.getElementById('customer-phone').value = c.phone || '';
+          document.getElementById('customer-address').value = c.address || '';
+          document.getElementById('customer-notes').value = c.notes || '';
+        }
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCustomerModal() {
+      const modal = document.getElementById('customer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCustomer(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.data.customers)) state.data.customers = [];
+      const id = document.getElementById('customer-id').value;
+      const payload = {
+        name: document.getElementById('customer-name').value.trim(),
+        type: document.getElementById('customer-type').value,
+        phone: document.getElementById('customer-phone').value.trim(),
+        address: document.getElementById('customer-address').value.trim(),
+        notes: document.getElementById('customer-notes').value.trim(),
+      };
+      if (id) {
+        const idx = state.data.customers.findIndex(x => x.id === id);
+        if (idx !== -1) state.data.customers[idx] = { ...state.data.customers[idx], ...payload };
+      } else {
+        state.data.customers.unshift({ id: 'k' + Date.now(), ...payload, entries: [] });
+      }
+      persistData();
+      closeCustomerModal();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteCustomer(id) {
+      state.data.customers = (state.data.customers || []).filter(c => c.id !== id);
+      persistData();
+      renderAll();
+      showToast(t('toastDeleted'), 'error');
+    }
+
+    function openLedgerModal(id) {
+      state.activeLedgerCustomerId = id;
+      renderLedgerModalContent(id);
+      const modal = document.getElementById('ledger-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeLedgerModal() {
+      state.activeLedgerCustomerId = null;
+      const modal = document.getElementById('ledger-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderLedgerModalContent(id) {
+      const c = (state.data.customers || []).find(x => x.id === id);
+      if (!c) return;
+      const isMilk = c.type === 'milk';
+      const { gave, got, balance } = getCustomerTotals(c);
+      const balLabel = balance > 0 ? t('khataBalanceDue') : (balance < 0 ? t('khataAdvance') : t('khataSettled'));
+
+      document.getElementById('ledger-content').innerHTML = `
+        <div class="bg-farm-800 text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs text-farm-200 font-semibold">${isMilk ? t('custTypeMilk') : t('custTypeAgri')}${c.phone ? ' • ' + c.phone : ''}</p>
+            <h2 class="text-xl font-bold truncate">${c.name}</h2>
+            ${c.address ? `<p class="text-xs text-farm-100 mt-0.5 truncate">${c.address}</p>` : ''}
+          </div>
+          <button onclick="closeLedgerModal()" class="p-2 bg-white/15 hover:bg-white/25 rounded-xl shrink-0" title="${t('btnClose')}">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-rose-600">${t('khataYouGave')}</p>
+              <p class="text-lg font-extrabold text-rose-800">₹${gave.toLocaleString('en-IN')}</p>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-emerald-600">${t('khataYouGot')}</p>
+              <p class="text-lg font-extrabold text-emerald-800">₹${got.toLocaleString('en-IN')}</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-slate-500">${balLabel}</p>
+              <p class="text-lg font-extrabold text-slate-800">₹${Math.abs(balance).toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+
+          <form onsubmit="addKhataEntry(event, '${c.id}')" class="bg-white rounded-2xl border border-slate-200/80 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <input id="entry-date" type="date" required value="${new Date().toISOString().split('T')[0]}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+            <select id="entry-type" class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white outline-none focus:border-farm-500">
+              <option value="gave">${t('khataYouGave')}</option>
+              <option value="got">${t('khataYouGot')}</option>
+            </select>
+            <input id="entry-amount" type="number" step="1" min="1" required placeholder="${t('khataAmount')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+            <input id="entry-desc" type="text" placeholder="${t('khataDescription')}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-farm-500" />
+            <button type="submit" class="px-3 py-2 bg-farm-600 hover:bg-farm-700 text-white rounded-xl text-xs font-semibold">${t('khataAddEntry')}</button>
+          </form>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+            ${c.entries && c.entries.length > 0 ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                      <th class="px-3 py-2 rounded-l-lg">${t('date')}</th>
+                      <th class="px-3 py-2">${t('khataDescription')}</th>
+                      <th class="px-3 py-2 text-rose-700">${t('khataYouGave')}</th>
+                      <th class="px-3 py-2 text-emerald-700">${t('khataYouGot')}</th>
+                      <th class="px-3 py-2 rounded-r-lg"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${c.entries.map(e => `
+                      <tr>
+                        <td class="px-3 py-2 font-medium whitespace-nowrap">${e.date}</td>
+                        <td class="px-3 py-2 text-slate-600">${e.description || '—'}</td>
+                        <td class="px-3 py-2 font-bold text-rose-700">${e.type === 'gave' ? '₹' + Number(e.amount).toLocaleString('en-IN') : '—'}</td>
+                        <td class="px-3 py-2 font-bold text-emerald-700">${e.type === 'got' ? '₹' + Number(e.amount).toLocaleString('en-IN') : '—'}</td>
+                        <td class="px-3 py-2 text-right">
+                          <button onclick="deleteKhataEntry('${c.id}', '${e.id}')" class="text-rose-500 hover:text-rose-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-xs text-slate-400 text-center py-4">${t('noEntriesYet')}</p>`}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function addKhataEntry(e, customerId) {
+      e.preventDefault();
+      const c = (state.data.customers || []).find(x => x.id === customerId);
+      if (!c) return;
+      c.entries = c.entries || [];
+      c.entries.unshift({
+        id: 'e' + Date.now(),
+        date: document.getElementById('entry-date').value,
+        type: document.getElementById('entry-type').value,
+        amount: parseFloat(document.getElementById('entry-amount').value) || 0,
+        description: document.getElementById('entry-desc').value.trim(),
+      });
+      persistData();
+      renderAll();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteKhataEntry(customerId, entryId) {
+      const c = (state.data.customers || []).find(x => x.id === customerId);
+      if (!c) return;
+      c.entries = (c.entries || []).filter(e => e.id !== entryId);
+      persistData();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 8. FARM SETTINGS (CUSTOM APP NAME & LOGO PHOTO)
+    // =========================================================================
+    function updateSettingsLogoPreviewUI() {
+      const preview = document.getElementById('settings-logo-preview');
+      const placeholder = document.getElementById('settings-logo-placeholder');
+      const removeBtn = document.getElementById('settings-logo-remove-btn');
+      const btnLabel = document.getElementById('settings-logo-btn-label');
+      if (state.tempLogoPhoto) {
+        preview.src = state.tempLogoPhoto;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+        btnLabel.textContent = t('btnChangePhoto');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+        btnLabel.textContent = t('btnUploadPhoto');
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        state.tempLogoPhoto = dataUrl;
+        updateSettingsLogoPreviewUI();
+        lucide.createIcons();
+      });
+    }
+
+    function removeLogoPhoto() {
+      state.tempLogoPhoto = '';
+      const input = document.getElementById('settings-logo-input');
+      if (input) input.value = '';
+      updateSettingsLogoPreviewUI();
+    }
+
+    function openSettingsModal() {
+      const s = getSettings();
+      document.getElementById('settings-name-en').value = s.appNameEn;
+      document.getElementById('settings-name-te').value = s.appNameTe;
+      document.getElementById('settings-sub-en').value = s.subtitleEn;
+      document.getElementById('settings-sub-te').value = s.subtitleTe;
+      state.tempLogoPhoto = s.logoPhoto || '';
+      updateSettingsLogoPreviewUI();
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.data.settings = {
+        appNameEn: document.getElementById('settings-name-en').value.trim() || 'RS Farms',
+        appNameTe: document.getElementById('settings-name-te').value.trim() || 'ఆర్ఎస్ ఫార్మ్స్',
+        subtitleEn: document.getElementById('settings-sub-en').value.trim(),
+        subtitleTe: document.getElementById('settings-sub-te').value.trim(),
+        logoPhoto: state.tempLogoPhoto || '',
+      };
+      persistData();
+      applyTranslations();
+      renderAll();
+      closeSettingsModal();
+      showToast(t('toastSaved'));
+    }
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      switchTab('dashboard');
+      initPWA();
+      updateNetworkStatus();
+    });
+
+    // =========================================================================
+    // 9. ONLINE / OFFLINE & MOBILE APP INSTALL (PWA)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function updateNetworkStatus() {
+      const dot = document.getElementById('network-dot');
+      const text = document.getElementById('network-text');
+      const badge = document.getElementById('network-status');
+      if (!dot || !text || !badge) return;
+      if (navigator.onLine) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/30';
+        text.textContent = t('statusOnline');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/25 text-amber-100 border border-amber-400/40';
+        text.textContent = t('statusOffline');
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkStatus();
+      showToast(t('statusOnline'));
+    });
+    window.addEventListener('offline', () => {
+      updateNetworkStatus();
+      showToast(t('statusOffline'), 'error');
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function installMobileApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+        });
+      } else {
+        showToast(t('installHelpMsg'));
+      }
+    }
+
+    function initPWA() {
+      // Embed dynamic Web App Manifest (single-file compatible)
+      try {
+        const s = getSettings();
+        const manifest = {
+          name: s.appNameEn || 'RS Farms',
+          short_name: s.appNameEn || 'RS Farms',
+          description: s.subtitleEn || 'Dairy & Agriculture Manager',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f6f8f5',
+          theme_color: '#1f411b',
+          icons: [
+            {
+              src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#1f411b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="96">🌱</text></svg>'),
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn('Manifest setup skipped:', e);
+      }
+
+      // Register lightweight inline Service Worker for offline caching when supported
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE = 'rs-farms-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              fetch(e.request).then(res => {
+                const clone = res.clone();
+                caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (e) {}
+      }
+    }
+  </script>
+</body>
+</html>
